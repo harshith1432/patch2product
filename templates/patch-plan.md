@@ -1,7 +1,7 @@
 # 📋 Surgical Patch Plan
 
 **Target Problem:** [Brief 1-line description of the bug or modification]  
-**Trigger Mode:** [UI Polish | Bug Fix | Feature Slice | Performance]  
+**Trigger Mode:** [UI Polish | Bug Fix | Feature Slice | Performance | Security Shielding (Helmet / Rate Limiting)]  
 **Estimated Time:** < 30 seconds  
 
 ---

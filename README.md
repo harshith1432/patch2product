@@ -8,6 +8,7 @@
 [![Architecture: Surgical Swarm](https://img.shields.io/badge/Architecture-Surgical_Multi--Agent_Swarm-emerald.svg)](#-the-multi-agent-surgical-strike-team)
 [![Speed: Zero-Overhead](https://img.shields.io/badge/Speed-Zero--Overhead_Fixes-orange.svg)](#-why-patch2product-vs-prompt2product)
 [![Precision: Atomic Diffs](https://img.shields.io/badge/Diffs-Atomic_Search%2FReplace-6366f1.svg)](#-the-4-step-surgical-loop)
+[![Security: Helmet + Rate Limiting](https://img.shields.io/badge/Security-Helmet_%2B_Rate_Limiting-crimson.svg)](#-mode-e-security-shielding-helmet--rate-limiting)
 [![Verification: Fast Smoke Check](https://img.shields.io/badge/Verification-Fast_Syntax_%26_Smoke-cyan.svg)](#-verification-without-the-bloat)
 
 ---
@@ -118,12 +119,90 @@ def calculate_discount(price, code):
 
 ---
 
-## 🎯 4 Core Modification Modes
+## 🎯 5 Core Modification Modes
 
 * **🎨 UI/UX Polish:** Navbar alignment, dark mode contrast, responsive cards, typography, micro-animations.
 * **🐛 Bug Fix & Hotfix:** 500 error resolution, null/undefined safety, off-by-one errors, state desynchronization.
 * **✨ Feature Slicing:** Adding a new button, a CSV export route, an extra form field, or a search filter.
 * **⚡ Performance & Refactoring:** Adding missing database indexes, eager loading related records, eliminating dead imports.
+* **🛡️ Security Shielding (Helmet & Rate Limiting):** Hardening backend servers and APIs against XSS, clickjacking, MIME sniffing, brute-force attacks, and API abuse.
+
+---
+
+### 🛡️ Mode E: Security Shielding (Helmet + Rate Limiting Implementation)
+
+When security hardening is requested or when patching public APIs/auth controllers, Patch2Product injects standard protection:
+
+#### 1. Node.js / Express Setup
+```javascript
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+
+// 1. Helmet HTTP Security Headers (CSP, HSTS, frameguard, noSniff)
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", "data:"],
+    },
+  },
+  hsts: { maxAge: 31536000, includeSubDomains: true, preload: true },
+  frameguard: { action: 'deny' },
+  noSniff: true,
+}));
+
+// 2. Global Rate Limiter (General DDoS / scraping protection)
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per window
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' },
+});
+app.use('/api', globalLimiter);
+
+// 3. Strict Auth Route Limiter (Brute-force credential stuffing mitigation)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5, // Max 5 login attempts per 15 minutes
+  message: { error: 'Too many failed login attempts, please try again in 15 minutes.' },
+});
+app.use('/api/auth/login', authLimiter);
+```
+
+#### 2. Python (Flask / FastAPI) Setup
+```python
+# Flask with Talisman & Flask-Limiter
+from flask import Flask
+from flask_talisman import Talisman
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+
+app = Flask(__name__)
+
+# 1. Helmet-Equivalent Security Headers via Talisman
+Talisman(app, content_security_policy={
+    'default-src': "'self'",
+    'script-src': "'self'",
+    'style-src': ["'self'", "'unsafe-inline'"]
+}, force_https=True)
+
+# 2. Rate Limiting via Flask-Limiter
+limiter = Limiter(
+    key_func=get_remote_address,
+    app=app,
+    default_limits=["200 per day", "50 per hour"],
+    storage_uri="memory://"
+)
+
+@app.route("/api/auth/login", methods=["POST"])
+@limiter.limit("5 per minute")
+def login():
+    # Login logic with brute-force protection
+    return {"status": "ok"}
+```
 
 ---
 

@@ -3,7 +3,8 @@ name: patch2product
 description: >
   Autonomous surgical code modification, bug fixing, and rapid feature evolution skill.
   Modeled on high-performance multi-agent strike teams (inspired by Aider, SWE-agent, and Sweep AI).
-  Executes high-speed localized fixes, UI polishing, hotfixes, and targeted feature extensions
+  Executes high-speed localized fixes, UI polishing, hotfixes, targeted feature extensions,
+  and automated security hardening with Helmet (HTTP security headers) and Rate Limiting
   without full-codebase rewrites, competitor scraping, or heavy multi-hour test ceremonies.
   Features Blast Radius Localization, Atomic Search/Replace Diffs, Parallel Domain Surgeons,
   and Zero-Overhead Smoke & Syntax Verification.
@@ -113,6 +114,20 @@ When a modification request arrives, the **Patch Orchestrator** charters a lean,
   2. Backend Surgeon adds targeted index or eager load without modifying business logic.
   3. Sentinel verifies execution time improvement.
 
+### Mode E: 🛡️ Security Hardening & Shielding (Helmet & Rate Limiting)
+* **Triggers:** "Add helmet and rate limiting", "Secure API endpoints with rate limiting", "Add security headers", "Protect against brute force on auth routes".
+* **Execution:**
+  1. **Scout:** Identifies server entry point (e.g. `app.js`, `server.ts`, `app.py`, `main.py`) and sensitive routes (`/login`, `/api/*`).
+  2. **Backend Surgeon (Security):**
+     * **Helmet (HTTP Security Headers):** Injects standard security headers middleware:
+       - **Node.js / Express:** Installs/imports `helmet` and attaches `app.use(helmet({ contentSecurityPolicy: true, hsts: true, frameguard: { action: 'deny' }, noSniff: true }))`.
+       - **Python (Flask):** Installs/imports `flask-talisman` or attaches custom response security headers (CSP, HSTS, X-Content-Type-Options, X-Frame-Options).
+       - **Python (FastAPI):** Adds secure header middleware with CSP, HSTS, and X-Frame-Options: DENY.
+     * **Rate Limiting (Anti-Abuse / Brute-Force):**
+       - **Node.js / Express:** Attaches `express-rate-limit` with global protection (`windowMs: 15 * 60 * 1000`, `max: 100`) and strict tiered limits on sensitive auth routes (`/api/auth/*` `max: 5` attempts per 15 minutes).
+       - **Python (Flask / FastAPI):** Injects `Flask-Limiter` (`Limiter(key_func=get_remote_address, default_limits=["200/day", "50/hour"])`) or `slowapi` for FastAPI with dedicated endpoint decorators `@limiter.limit("5/minute")`.
+  3. **Sentinel:** Verifies security response headers via a quick test request or curl, confirming `X-Content-Type-Options`, `RateLimit-Limit`, and HTTP 429 payload on boundary exceedance.
+
 ---
 
 ## 🛠️ The Surgical Modification Rules (Strict Standards)
@@ -125,6 +140,8 @@ When a modification request arrives, the **Patch Orchestrator** charters a lean,
    Skip all competitor scraping, marketing persona simulations, 6-round Red/Blue penetration loops, and chaos monkey scripts.
 4. **Instant Self-Correction:**
    If the Smoke & Syntax Sentinel detects a syntax or test error, the responsible Surgeon gets exactly **one rapid fix turn** to correct the typo or diff alignment before reporting to the user.
+5. **Security Baseline (Helmet & Rate Limiting):**
+   When touching or scaffolding backend servers, API endpoints, or auth controllers, always verify that Helmet-grade security headers and sensible rate-limiting gates are active. Sensitive endpoints (login, register, reset password, checkout) MUST enforce strict burst limits.
 
 ---
 
